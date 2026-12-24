@@ -167,6 +167,11 @@
       "purpose": "Uploader names"
     },
     {
+      "port": "groups",
+      "optional": true,
+      "purpose": "Authorised groups for the dashboard selector"
+    },
+    {
       "port": "diagnostics",
       "optional": true,
       "purpose": "Diagnostics"

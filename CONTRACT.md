@@ -82,6 +82,7 @@ export interface GalleryCompositionInput {
   picker?: GalleryPicker                   // required for editing and contributions
   report?: GalleryReportPort               // absent: no report control
   names?: GalleryNamePort                  // absent: no uploader names
+  groups?: GalleryGroupPort                // absent: no group selector; the host passes ownerGroupId
   diagnostics?: (entry: GalleryDiagnostic) => void
   invalidations?: (listener: () => void) => () => void   // returns unsubscribe
   settings?: Partial<GallerySettings>
@@ -241,6 +242,9 @@ export interface GalleryReportPort {              // entry to Moderation
 export interface GalleryNamePort {                // Profile's permitted display names
   names(call: PortCall, principalIds: string[]): Promise<PortResult<Record<string, string>>>   // omit the unpermitted
 }
+export interface GalleryGroupPort {               // the groups this caller may browse, from the host's IAM
+  list(call: PortCall): Promise<PortResult<{ ownerGroupId: string; name: string }[]>>   // ≤100
+}
 export interface GalleryEditorBinding {
   registerWidget(descriptor: typeof galleryAlbumWidget): void   // Content Editor
   editHref(documentId: string | null, type: GalleryTypeKey): string
@@ -397,14 +401,14 @@ export type GalleryErrorCode = `gallery.${
 | `outcome-unknown` | `unknown` from a write | Reconcile before retrying. `submitPhoto` reports this as a receipt with `status: 'unknown'` instead |
 | `unexpected` | `unknown` from a read | Retry a read only |
 
-Messages carry no identifier, caption, address, raw exception or provider text. Cancellation is not an error. Consumers must treat an unrecognised code as `unexpected`.
+The codes form an Error Normalisation catalogue (schema `1`, source `gallery`). Messages carry no identifier, caption, address, raw exception or provider text. Cancellation is not an error. Consumers must treat an unrecognised code as `unexpected`.
 
 ```ts
 export interface GalleryDiagnostic {
   code: 'gallery.provider-unavailable' | 'gallery.invalid-response' | 'gallery.render-failed'
       | 'gallery.revalidation-failed' | 'gallery.limit-reached'   // warning, error, error, warning, warning
   operation: string; correlationId: string; elapsedMs?: number
-  provider?: 'source' | 'media' | 'contributions' | 'report' | 'names'
+  provider?: 'source' | 'media' | 'contributions' | 'report' | 'names' | 'groups'
   outcome: string
 }
 ```
@@ -447,7 +451,7 @@ Routes must be distinct same-site paths that keep their parameter. A disabled mo
 
 ## 9. User interface (`./nuxt`)
 
-`provideGallery(composition)` makes the composition available to the current application instance (a new one for each server request). `useGallery()` returns `{ gallery: GalleryService, options, readiness }` and throws if nothing was provided. Server rendering forwards the caller's own request; it never uses a privileged identity.
+`provideGallery(composition)` makes the composition available to the current application instance (a new one for each server request). `useGallery()` returns `{ gallery: GalleryService, options, readiness, groups() }`, where `groups()` calls the group port and answers `[]` without one, and throws if nothing was provided. Server rendering forwards the caller's own request; it never uses a privileged identity.
 
 | Component | Props | Events | Slots |
 |---|---|---|---|
@@ -460,7 +464,7 @@ Routes must be distinct same-site paths that keep their parameter. A disabled mo
 | `GalleryContribution` | `target` | `submitted(receipt: SubmissionReceipt)` | — |
 | `GallerySubmission` | `receiptId?`, `requestKey?` | `change(receipt)` | — |
 
-Components call only `useGallery()`, the picker and the editor binding. Every screen shows loading, empty, ready, withheld or not found, unavailable, validation, conflict and confirmed or uncertain states as they apply, keeps query and focus on retry, and never claims success before the source confirms it. The viewer offers previous, next, zoom and close, never autoplays, traps focus when modal, closes on Escape and returns focus. Reordering works by keyboard with move buttons.
+The dashboard offers a selector of the groups the group port returns. Sharing offers only a source-confirmed public address; members' links are ordinary access-checked links. Components call only `useGallery()`, the picker and the editor binding. Every screen shows loading, empty, ready, withheld or not found, unavailable, validation, conflict and confirmed or uncertain states as they apply, keeps query and focus on retry, and never claims success before the source confirms it. The viewer offers previous, next, zoom and close, never autoplays, traps focus when modal, closes on Escape and returns focus. Reordering works by keyboard with move buttons.
 
 Screens must meet WCAG 2.2 AA at 320 CSS pixels and zoom, with keyboard, touch and screen reader, in light, dark and high-contrast themes and with reduced motion, and should use 44-pixel touch targets. They use Theme Manager's semantic tokens and, where selected, UI components. Text is rendered as text, never as HTML. Only public published albums emit `ImageGallery`, `ImageObject` or `CollectionPage` metadata. Members, contribution and submission pages are `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, not frameable and not indexed.
 
