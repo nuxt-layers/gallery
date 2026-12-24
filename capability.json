@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/gallery",
+  "version": "0.0.0",
+  "classification": "presentation",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Gallery",
+      "contractVersion": "1",
+      "interfaces": [
+        "album-presentation",
+        "image-gallery",
+        "gallery-publisher-types",
+        "gallery-view",
+        "gallery-album-field",
+        "gallery-presentation-options",
+        "gallery-errors",
+        "help-resources",
+        "internationalisation-resources",
+        "gallery-contribution-presentation"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "PublisherService",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "document-types",
+        "publication-query"
+      ],
+      "purpose": "Album documents and publication eligibility. Restricted types and declared constraints are designed but not yet in its contract."
+    },
+    {
+      "capability": "PublisherService",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "member-contribution-intake"
+      ],
+      "purpose": "Durable submission and inclusion receipts, for contributions."
+    },
+    {
+      "capability": "Media",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "asset-resolution",
+        "asset-delivery"
+      ],
+      "purpose": "Eligible renditions, originals and picker."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Safe errors."
+    },
+    {
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Required by the screens; not by declaration-only mode."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Shared controls when selected."
+    },
+    {
+      "capability": "ContentEditor",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "field-editing"
+      ],
+      "purpose": "Editorial workspace and ordered-image field."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "^2",
+      "optional": true,
+      "interfaces": [
+        "effective-settings"
+      ],
+      "purpose": "Centrally governed settings."
+    },
+    {
+      "capability": "Profile",
+      "contractVersion": "^2",
+      "optional": true,
+      "interfaces": [
+        "profile-query"
+      ],
+      "purpose": "Permitted uploader display names."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Safe diagnostics."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./contracts",
+    "./nuxt",
+    "./testing"
+  ],
+  "ports": [
+    {
+      "port": "context",
+      "optional": false,
+      "purpose": "Trusted installation, site, tenant, caller and locale"
+    },
+    {
+      "port": "source",
+      "optional": false,
+      "purpose": "Publisher albums and featured photograph"
+    },
+    {
+      "port": "media",
+      "optional": false,
+      "purpose": "Image resolution and originals"
+    },
+    {
+      "port": "contributions",
+      "optional": true,
+      "purpose": "Member contribution intake"
+    },
+    {
+      "port": "editor",
+      "optional": true,
+      "purpose": "Editing journey"
+    },
+    {
+      "port": "picker",
+      "optional": true,
+      "purpose": "Media picker and upload, for editing and contributions"
+    },
+    {
+      "port": "report",
+      "optional": true,
+      "purpose": "Report entry"
+    },
+    {
+      "port": "names",
+      "optional": true,
+      "purpose": "Uploader names"
+    },
+    {
+      "port": "diagnostics",
+      "optional": true,
+      "purpose": "Diagnostics"
+    },
+    {
+      "port": "invalidations",
+      "optional": true,
+      "purpose": "Refetch hints"
+    }
+  ],
+  "integration": {
+    "composition": "one composeGallery call; no endpoints, tasks, database or events",
+    "consumers": "register galleryPublisherTypes; use the service, routes or components"
+  }
+}
